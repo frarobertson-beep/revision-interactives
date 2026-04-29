@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>States of Matter Mission</title>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #dbeafe 0%, #ffffff 48%, #ede9fe 100%);
+      color: #1e293b;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 32px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      padding: 26px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .icon-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+    }
+
+    .theme-blue { background: linear-gradient(135deg, #bae6fd, #dbeafe); }
+    .theme-cyan { background: linear-gradient(135deg, #a5f3fc, #ccfbf1); }
+    .theme-yellow { background: linear-gradient(135deg, #fde68a, #fef3c7); }
+    .theme-pink { background: linear-gradient(135deg, #fbcfe8, #fae8ff); }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    h2 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .subtle {
+      margin-top: 8px;
+      color: #64748b;
+      font-size: 1.05rem;
+    }
+
+    .score-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 150px;
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: space-between;
+      color: #64748b;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .science-icons {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      font-size: 24px;
+    }
+
+    .progress-shell {
+      width: 100%;
+      height: 13px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #8b5cf6);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .round-card {
+      padding: 30px;
+    }
+
+    .round-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #64748b;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .prompt-card {
+      background: white;
+      border-radius: 28px;
+      padding: 34px;
+      margin: 26px 0;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.11);
+      text-align: center;
+      animation: popIn 0.25s ease both;
+    }
+
+    .prompt-card p {
+      font-size: clamp(1.45rem, 3vw, 2.15rem);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .option-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .three-up {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .game-button {
+      border: 0;
+      border-radius: 20px;
+      padding: 20px;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 1rem;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .game-button:hover {
+      transform: translateY(-2px);
+      background: #e0f2fe;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .game-button-left {
+      text-align: left;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 9px 14px;
+      margin-top: 18px;
+      font-weight: 900;
+      animation: popIn 0.2s ease both;
+    }
+
+    .badge-correct {
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .badge-wrong {
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+
+    .finish-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #ede9fe, #f0f9ff, #fce7f3);
+      text-align: center;
+    }
+
+    .finish-card {
+      max-width: 850px;
+      width: 100%;
+      background: rgba(255,255,255,0.96);
+      border-radius: 34px;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16);
+      padding: 42px;
+      animation: popIn 0.35s ease both;
+    }
+
+    .trophy {
+      font-size: 76px;
+      margin-bottom: 10px;
+    }
+
+    .score-pill {
+      display: inline-block;
+      margin: 24px 0;
+      padding: 18px 28px;
+      border-radius: 24px;
+      background: #f1f5f9;
+      font-size: 1.7rem;
+      font-weight: 950;
+    }
+
+    .finish-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      text-align: left;
+      margin: 18px 0 28px;
+    }
+
+    .revision-box {
+      border-radius: 24px;
+      padding: 22px;
+      background: #eff6ff;
+    }
+
+    .challenge-box {
+      border-radius: 24px;
+      padding: 22px;
+      background: #fdf2f8;
+    }
+
+    ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: #475569;
+      line-height: 1.7;
+    }
+
+    .play-again {
+      border: 0;
+      border-radius: 20px;
+      padding: 18px 28px;
+      background: #2563eb;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .play-again:hover {
+      background: #1d4ed8;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 14px; }
+      .top-grid, .finish-grid { grid-template-columns: 1fr; }
+      .three-up { grid-template-columns: 1fr; }
+      .title-row { align-items: flex-start; }
+      .icon-box { width: 58px; height: 58px; font-size: 30px; }
+      .round-topline { flex-direction: column; }
+      .card, .round-card, .finish-card { border-radius: 24px; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useMemo, useState } = React;
+
+    const rounds = [
+      {
+        id: "states-sort",
+        title: "State Sorter",
+        intro: "Match each clue to solid, liquid, or gas.",
+        type: "match",
+        icon: "📦",
+        themeClass: "theme-blue",
+        items: [
+          { text: "Particles tightly packed", answer: "Solid" },
+          { text: "Fixed shape", answer: "Solid" },
+          { text: "Does not flow", answer: "Solid" },
+          { text: "Low energy", answer: "Solid" },
+          { text: "Particles loosely packed", answer: "Liquid" },
+          { text: "Takes container shape", answer: "Liquid" },
+          { text: "Can flow", answer: "Liquid" },
+          { text: "Higher energy than solid", answer: "Liquid" },
+          { text: "Particles far apart", answer: "Gas" },
+          { text: "Fills space", answer: "Gas" },
+          { text: "Moves quickly", answer: "Gas" },
+          { text: "Lots of energy", answer: "Gas" },
+        ],
+        options: ["Solid", "Liquid", "Gas"],
+      },
+      {
+        id: "change-chase",
+        title: "Change Chase",
+        intro: "Choose the correct science word.",
+        type: "quiz",
+        icon: "💧",
+        themeClass: "theme-cyan",
+        questions: [
+          {
+            prompt: "When a liquid becomes a gas, it is called...",
+            options: ["Condensation", "Evaporation", "Freezing"],
+            answer: "Evaporation",
+          },
+          {
+            prompt: "When a gas cools and becomes a liquid, it is called...",
+            options: ["Melting", "Condensation", "Boiling"],
+            answer: "Condensation",
+          },
+          {
+            prompt: "Which picture idea matches boiling best?",
+            options: [
+              "Particles escaping quickly all through the liquid",
+              "Particles packed tightly in rows",
+              "A liquid staying still in a beaker",
+            ],
+            answer: "Particles escaping quickly all through the liquid",
+          },
+          {
+            prompt: "Which picture idea matches evaporation best?",
+            options: [
+              "Only surface particles escaping from the top",
+              "A solid locking into shape",
+              "Gas turning into water droplets",
+            ],
+            answer: "Only surface particles escaping from the top",
+          },
+        ],
+      },
+      {
+        id: "heat-lab",
+        title: "Heat Lab",
+        intro: "Decide if each material is a conductor or an insulator.",
+        type: "match",
+        icon: "🌡️",
+        themeClass: "theme-yellow",
+        items: [
+          { text: "Material that allows heat to pass through", answer: "Conductor" },
+          { text: "Material that does not allow heat to pass through easily", answer: "Insulator" },
+          { text: "Copper pin dropped first in the pin test", answer: "Conductor" },
+          { text: "Brass pin dropped after copper", answer: "Conductor" },
+          { text: "Bubble wrap around warm water", answer: "Insulator" },
+          { text: "Cloth around warm water", answer: "Insulator" },
+          { text: "No insulation around warm water", answer: "Neither helper" },
+        ],
+        options: ["Conductor", "Insulator", "Neither helper"],
+      },
+      {
+        id: "experiment-detective",
+        title: "Experiment Detective",
+        intro: "Pick the best answer from the experiments.",
+        type: "quiz",
+        icon: "🧪",
+        themeClass: "theme-pink",
+        questions: [
+          {
+            prompt: "In the pin experiment, which metal was the best conductor?",
+            options: ["Iron", "Copper", "Brass"],
+            answer: "Copper",
+          },
+          {
+            prompt: "Why were some materials better insulators around warm water?",
+            options: ["They had more air pockets", "They were heavier", "They were shiny"],
+            answer: "They had more air pockets",
+          },
+          {
+            prompt: "What happens to particles when heat is added to a liquid?",
+            options: [
+              "They move more and can escape",
+              "They stop moving",
+              "They become tightly packed",
+            ],
+            answer: "They move more and can escape",
+          },
+        ],
+      },
+    ];
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function ProgressBar({ value }) {
+      return (
+        <div className="progress-shell" aria-hidden="true">
+          <div className="progress-fill" style={{ width: `${value}%` }}></div>
+        </div>
+      );
+    }
+
+    function Badge({ ok }) {
+      return ok ? (
+        <div className="badge badge-correct">✓ Correct</div>
+      ) : (
+        <div className="badge badge-wrong">✕ Try again</div>
+      );
+    }
+
+    function MatchRound({ round, onComplete, addScore }) {
+      const items = useMemo(() => shuffle(round.items), [round]);
+      const [index, setIndex] = useState(0);
+      const [feedback, setFeedback] = useState(null);
+      const item = items[index];
+
+      function handlePick(choice) {
+        const correct = choice === item.answer;
+        setFeedback(correct);
+
+        if (correct) {
+          addScore(10);
+          setTimeout(() => {
+            setFeedback(null);
+            if (index + 1 < items.length) {
+              setIndex((current) => current + 1);
+            } else {
+              onComplete();
+            }
+          }, 650);
+        }
+      }
+
+      return (
+        <div className="round-body">
+          <div className="round-topline">
+            <span>Card {index + 1} of {items.length}</span>
+            <span>{round.intro}</span>
+          </div>
+
+          <ProgressBar value={(index / items.length) * 100} />
+
+          <div className="prompt-card">
+            <p>{item.text}</p>
+          </div>
+
+          <div className="option-grid three-up">
+            {round.options.map((choice) => (
+              <button key={choice} className="game-button" onClick={() => handlePick(choice)}>
+                {choice}
+              </button>
+            ))}
+          </div>
+
+          {feedback !== null && <Badge ok={feedback} />}
+        </div>
+      );
+    }
+
+    function QuizRound({ round, onComplete, addScore }) {
+      const questions = useMemo(
+        () => shuffle(round.questions).map((q) => ({ ...q, options: shuffle(q.options) })),
+        [round]
+      );
+      const [index, setIndex] = useState(0);
+      const [feedback, setFeedback] = useState(null);
+      const question = questions[index];
+
+      function handlePick(choice) {
+        const correct = choice === question.answer;
+        setFeedback(correct);
+
+        if (correct) {
+          addScore(10);
+          setTimeout(() => {
+            setFeedback(null);
+            if (index + 1 < questions.length) {
+              setIndex((current) => current + 1);
+            } else {
+              onComplete();
+            }
+          }, 650);
+        }
+      }
+
+      return (
+        <div className="round-body">
+          <div className="round-topline">
+            <span>Question {index + 1} of {questions.length}</span>
+            <span>{round.intro}</span>
+          </div>
+
+          <ProgressBar value={(index / questions.length) * 100} />
+
+          <div className="prompt-card">
+            <p>{question.prompt}</p>
+          </div>
+
+          <div className="option-grid">
+            {question.options.map((choice) => (
+              <button key={choice} className="game-button game-button-left" onClick={() => handlePick(choice)}>
+                {choice}
+              </button>
+            ))}
+          </div>
+
+          {feedback !== null && <Badge ok={feedback} />}
+        </div>
+      );
+    }
+
+    function App() {
+      const [stage, setStage] = useState(0);
+      const [score, setScore] = useState(0);
+      const totalStages = rounds.length;
+      const current = rounds[stage];
+
+      function addScore(points) {
+        setScore((currentScore) => currentScore + points);
+      }
+
+      function nextStage() {
+        setStage((currentStage) => currentStage + 1);
+      }
+
+      function restart() {
+        setStage(0);
+        setScore(0);
+      }
+
+      if (stage >= totalStages) {
+        return (
+          <div className="finish-screen">
+            <div className="finish-card">
+              <div className="trophy">🏆</div>
+              <h1>Science Superstar!</h1>
+              <p className="subtle">You finished the whole States of Matter challenge.</p>
+              <div className="score-pill">Score: {score}</div>
+
+              <div className="finish-grid">
+                <div className="revision-box">
+                  <h3>You revised:</h3>
+                  <ul>
+                    <li>solids, liquids and gases</li>
+                    <li>evaporation and condensation</li>
+                    <li>conductors and insulators</li>
+                    <li>what the experiments showed</li>
+                  </ul>
+                </div>
+                <div className="challenge-box">
+                  <h3>Bonus challenge:</h3>
+                  <p className="subtle">Can you explain why gas particles have more energy than solid particles?</p>
+                </div>
+              </div>
+
+              <button className="play-again" onClick={restart}>Play Again</button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <main className="app">
+          <div className="container">
+            <section className="top-grid">
+              <div className="card">
+                <div className="title-row">
+                  <div className={`icon-box ${current.themeClass}`}>{current.icon}</div>
+                  <div>
+                    <h1>States of Matter Mission</h1>
+                    <p className="subtle">A fun science game with four mini-challenges.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card score-card">
+                <div className="score-line">
+                  <span>Level {stage + 1} / {totalStages}</span>
+                  <span>{score} points</span>
+                </div>
+                <ProgressBar value={(stage / totalStages) * 100} />
+                <div className="science-icons">💧 💨 🧪 🌡️</div>
+              </div>
+            </section>
+
+            <section className="card round-card">
+              <h2>{current.title}</h2>
+              {current.type === "match" ? (
+                <MatchRound round={current} onComplete={nextStage} addScore={addScore} />
+              ) : (
+                <QuizRound round={current} onComplete={nextStage} addScore={addScore} />
+              )}
+            </section>
+          </div>
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
